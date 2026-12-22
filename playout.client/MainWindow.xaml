@@ -1,4 +1,4 @@
-<Window x:Class="OPOP.Client.MainWindow"
+﻿<Window x:Class="OPOP.Client.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="OPOP Client" Height="650" Width="1000">
@@ -146,7 +146,7 @@
             <TextBlock Grid.Column="2" x:Name="DurationText" Text="00:00:00" VerticalAlignment="Center" Margin="8,0,0,0"/>
         </Grid>
 
-        <StatusBar Grid.Row="4">
+        <StatusBar Grid.Row="4"><Button x:Name="UpdateButton" Visibility="Collapsed" Background="#FFFADE83" Foreground="#FF142F40" FontWeight="Bold" Padding="10,2" Margin="4,0" />
             <StatusBarItem>
                 <TextBlock x:Name="StatusText" Text="Ready"/>
             </StatusBarItem>

@@ -1,202 +1,85 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using System.Xml.Linq;
 
 namespace OPOP.Core.Services;
 
-/// <summary>
-/// Service for checking GitHub Releases RSS feed for application updates.
-/// Manages version comparison, check throttling (once per month), and user preferences.
-/// </summary>
 public class UpdateCheckService
 {
-    private readonly string _appDataPath;
     private readonly string _settingsPath;
-    private readonly HttpClient _httpClient;
-    private readonly string _githubRssUrl;
-    private const int MonthsToThrottle = 1;
+    private readonly HttpClient _client;
+    private readonly string _repository;
+    private static readonly HttpClient Shared = new() { Timeout = TimeSpan.FromSeconds(12) };
 
-    public UpdateCheckService(string githubRepository, string appName = "OPOP")
+    public UpdateCheckService(string githubRepository, string appName = "OPOP", HttpClient? client = null)
     {
-        _githubRssUrl = $"https://github.com/{githubRepository}/releases.atom";
-        _appDataPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), appName);
-        _settingsPath = Path.Combine(_appDataPath, "update_settings.json");
-        _httpClient = new HttpClient();
-        _httpClient.Timeout = TimeSpan.FromSeconds(10);
-
-        // Ensure app data directory exists
-        if (!Directory.Exists(_appDataPath))
-        {
-            Directory.CreateDirectory(_appDataPath);
-        }
+        if (!Regex.IsMatch(githubRepository, @"\A[\w.-]+/[\w.-]+\z"))
+            throw new ArgumentException("Invalid repository name.");
+        _repository = githubRepository;
+        _client = client ?? Shared;
+        _settingsPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), appName, "update_settings.json");
     }
 
-    /// <summary>
-    /// Gets the current application version from assembly.
-    /// </summary>
-    public static string GetCurrentVersion()
-    {
-        var version = Assembly.GetExecutingAssembly().GetName().Version;
-        return version?.ToString() ?? "0.0.0.0";
-    }
+    public static string GetCurrentVersion() =>
+        (typeof(UpdateCheckService).Assembly.GetName().Version ?? new Version(0,0,0)).ToString(3);
 
-    /// <summary>
-    /// Checks if an update is available. Respects the one-month throttle.
-    /// </summary>
     public async Task<ReleaseInfo?> CheckForUpdateAsync(bool forceCheck = false)
     {
-        try
-        {
-            var settings = LoadSettings();
-
-            // Check throttle: skip if last check was within the configured period
-            if (!forceCheck && settings.LastCheckTime.HasValue)
-            {
-                var timeSinceLastCheck = DateTime.UtcNow - settings.LastCheckTime.Value;
-                if (timeSinceLastCheck.TotalDays < 30)
-                {
-                    return null; // Throttled; don't check yet
-                }
-            }
-
-            // Fetch latest release from RSS feed
-            var releaseInfo = await FetchLatestReleaseAsync();
-            if (releaseInfo == null)
-            {
-                return null;
-            }
-
-            // Update last check time
-            settings.LastCheckTime = DateTime.UtcNow;
-            SaveSettings(settings);
-
-            // Compare versions
-            var currentVersion = GetCurrentVersion();
-            if (IsNewerVersion(releaseInfo.Version, currentVersion))
-            {
-                return releaseInfo;
-            }
-
-            return null; // No new update available
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"UpdateCheckService error: {ex.Message}");
-            return null; // Silently fail; don't interrupt user
-        }
+        if (!forceCheck && !IsUpdateCheckEnabled()) return null;
+        using var request = new HttpRequestMessage(HttpMethod.Get,
+            $"https://api.github.com/repos/{_repository}/releases?per_page=100");
+        request.Headers.UserAgent.ParseAdd("OPOP/" + GetCurrentVersion());
+        using var response = await _client.SendAsync(request).ConfigureAwait(false);
+        response.EnsureSuccessStatusCode();
+        var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+        return SelectUpdate(json, GetCurrentVersion(), _repository);
     }
 
-    /// <summary>
-    /// Fetches the latest release from the GitHub RSS feed.
-    /// </summary>
-    private async Task<ReleaseInfo?> FetchLatestReleaseAsync()
+    internal static ReleaseInfo? SelectUpdate(string json, string installed, string repository)
     {
-        try
+        using var doc = JsonDocument.Parse(json);
+        var current = Normalize(installed);
+        ReleaseInfo? best = null;
+        bool stable = false, parsed = false;
+        foreach (var item in doc.RootElement.EnumerateArray())
         {
-            var response = await _httpClient.GetAsync(_githubRssUrl);
-            response.EnsureSuccessStatusCode();
-
-            var xmlContent = await response.Content.ReadAsStringAsync();
-            var doc = XDocument.Parse(xmlContent);
-
-            // Parse the Atom feed
-            // Atom namespace: http://www.w3.org/2005/Atom
-            var ns = XNamespace.Get("http://www.w3.org/2005/Atom");
-            var firstEntry = doc.Root?.Element(ns + "entry");
-
-            if (firstEntry == null)
-            {
-                return null;
-            }
-
-            var title = firstEntry.Element(ns + "title")?.Value ?? "";
-            var link = firstEntry.Element(ns + "link")?.Attribute("href")?.Value ?? "";
-            var published = firstEntry.Element(ns + "published")?.Value ?? "";
-            var summary = firstEntry.Element(ns + "summary")?.Value ?? "";
-
-            // Extract version from title (typically "v1.5.0" or "Release 1.5.0")
-            var version = ExtractVersionFromTitle(title);
-
-            if (string.IsNullOrEmpty(version))
-            {
-                return null;
-            }
-
-            return new ReleaseInfo
-            {
-                Version = version,
-                Title = title,
-                ReleaseUrl = link,
-                PublishedDate = DateTime.Parse(published),
-                ReleaseNotes = summary
+            if (item.GetProperty("draft").GetBoolean() || item.GetProperty("prerelease").GetBoolean()) continue;
+            var tag = item.GetProperty("tag_name").GetString() ?? "";
+            if (string.IsNullOrWhiteSpace(tag)) throw new InvalidDataException("Missing GitHub release tag.");
+            var title = item.TryGetProperty("name", out var name) ? name.GetString() ?? "" : "";
+            stable = true;
+            // Prefer the tag even if the release notes mention other versions.
+            var match = VersionIn(tag);
+            if (!match.Success) match = VersionIn(title);
+            if (!match.Success || !Version.TryParse(match.Value, out _)) continue;
+            if (Regex.IsMatch(tag + " " + title, @"(?i)(?:^|[\s._-])(preview|alpha|beta|rc|nightly|pre-?release)\d*(?:$|[\s._-])"))
+                continue;
+            parsed = true;
+            var next = Normalize(match.Value);
+            if (next <= current) continue;
+            current = next;
+            best = new ReleaseInfo {
+                Title = title, Version = match.Value,
+                ReleaseUrl = $"https://github.com/{repository}/releases/tag/{Uri.EscapeDataString(tag)}"
             };
         }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Failed to fetch latest release: {ex.Message}");
-            return null;
-        }
+        if (stable && !parsed) throw new InvalidDataException("No recognizable stable release version.");
+        return best;
     }
 
-    /// <summary>
-    /// Extracts semantic version from release title (e.g., "v1.5.0" -> "1.5.0").
-    /// </summary>
-    private static string ExtractVersionFromTitle(string title)
+    private static Match VersionIn(string text) =>
+        Regex.Match(text, @"(?<![\d.])\d+\.\d+\.\d+(?:\.\d+)?(?![\d.])");
+
+    private static Version Normalize(string value)
     {
-        // Remove common prefixes and extract version numbers
-        var cleaned = title.Replace("v", "").Replace("release", "", StringComparison.OrdinalIgnoreCase).Trim();
-
-        // Extract version pattern (e.g., "1.5.0" or "1.5.0-beta")
-        var versionMatch = System.Text.RegularExpressions.Regex.Match(cleaned, @"^(\d+\.\d+\.\d+(?:\.\d+)?(?:-\w+)?)");
-        return versionMatch.Success ? versionMatch.Groups[1].Value : "";
+        var v = Version.Parse(value);
+        return new Version(v.Major,v.Minor,Math.Max(0,v.Build),Math.Max(0,v.Revision));
     }
-
-    /// <summary>
-    /// Compares two version strings and returns true if newVersion is greater than currentVersion.
-    /// </summary>
-    private static bool IsNewerVersion(string newVersion, string currentVersion)
-    {
-        try
-        {
-            var newVer = NormalizeVersion(newVersion);
-            var currentVer = NormalizeVersion(currentVersion);
-            return new Version(newVer) > new Version(currentVer);
-        }
-        catch
-        {
-            // If parsing fails, assume no update
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// Normalizes version strings to a comparable format (e.g., "1.5" -> "1.5.0.0").
-    /// </summary>
-    private static string NormalizeVersion(string version)
-    {
-        // Remove pre-release tags for comparison
-        var basePart = version.Split('-', '+')[0];
-        var parts = basePart.Split('.');
-
-        // Ensure we have 4 parts for Version comparison
-        while (parts.Length < 4)
-        {
-            basePart += ".0";
-            parts = basePart.Split('.');
-        }
-
-        return string.Join(".", parts[..4]); // Take first 4 parts
-    }
-
-    /// <summary>
-    /// Gets the update check settings (last check time, enabled flag, etc.).
-    /// </summary>
     private UpdateCheckSettings LoadSettings()
     {
         if (!File.Exists(_settingsPath))
@@ -225,7 +108,7 @@ public class UpdateCheckService
         {
             var options = new JsonSerializerOptions { WriteIndented = true };
             var json = JsonSerializer.Serialize(settings, options);
-            File.WriteAllText(_settingsPath, json);
+            Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!); File.WriteAllText(_settingsPath, json);
         }
         catch (Exception ex)
         {
@@ -288,3 +171,4 @@ internal class UpdateCheckSettings
     [JsonPropertyName("dismissed")]
     public bool Dismissed { get; set; } = false;
 }
+

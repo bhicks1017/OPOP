@@ -9,9 +9,9 @@
 
 	<!-- NuGet Package Metadata -->
 	<PackageId>OPOP.NDI</PackageId>
-	<Version>1.7.0</Version>
-	<AssemblyVersion>1.7.0.0</AssemblyVersion>
-	<FileVersion>1.7.0.0</FileVersion>
+	<Version>1.7.1</Version>
+	<AssemblyVersion>1.7.1.0</AssemblyVersion>
+	<FileVersion>1.7.1.0</FileVersion>
 	<Authors>Playout Team</Authors>
 	<Company>Playout</Company>
 	<Product>OPOP NDI Plugin</Product>

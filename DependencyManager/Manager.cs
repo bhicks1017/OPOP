@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -9,7 +9,7 @@ using System.Collections.Generic;
 using System.Reflection;
 
 [assembly: AssemblyTitle("OPOP Dependency Manager")]
-[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyVersion("1.7.1.0")]
 
 class Manager : Form {
     static string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);

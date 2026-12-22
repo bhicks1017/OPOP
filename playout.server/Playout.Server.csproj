@@ -6,9 +6,9 @@
 	<UseWPF>true</UseWPF>
 	<Nullable>enable</Nullable>
 	<ImplicitUsings>enable</ImplicitUsings>
-	<Version>1.7.0</Version>
-	<AssemblyVersion>1.7.0.0</AssemblyVersion>
-	<FileVersion>1.7.0.0</FileVersion>
+	<Version>1.7.1</Version>
+	<AssemblyVersion>1.7.1.0</AssemblyVersion>
+	<FileVersion>1.7.1.0</FileVersion>
 	  <AssemblyName>OPOP.Server</AssemblyName>
 	  <RootNamespace>OPOP.Server</RootNamespace>
 	  <ApplicationIcon>..\OPOP_icon_new.ico</ApplicationIcon>
@@ -70,4 +70,4 @@
 	  </ItemGroup>
 	</Target>
 
-</Project>
+  <ItemGroup><Compile Include="..\Shared\UpdateNotice.cs" Link="UpdateNotice.cs" /></ItemGroup></Project>

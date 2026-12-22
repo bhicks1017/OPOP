@@ -1,0 +1,73 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="OPOP Public" Manufacturer="OPOP" Version="$(var.PublicVersion)"
+           UpgradeCode="E2DD104A-44A8-426C-8F2F-9CB023027AB4" Scope="perUser">
+    <MajorUpgrade Schedule="afterInstallInitialize" MigrateFeatures="yes"
+                  DowngradeErrorMessage="A newer OPOP Public version is installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium"/>
+    <Icon Id="AppIcon" SourceFile="..\OPOP_icon_new.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="AppIcon"/>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="OPOP Public">
+        <Directory Id="VLC" Name="libvlc"><Directory Id="VLC64" Name="win-x64"/></Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder"><Directory Id="Menu" Name="OPOP Public"/></StandardDirectory>
+    <StandardDirectory Id="DesktopFolder"/>
+    <ui:WixUI Id="WixUI_FeatureTree"/>
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf"/>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Open OPOP Dependency Manager"/>
+    <CustomAction Id="OpenManager" FileRef="ManagerExe" ExeCommand="" Execute="immediate" Impersonate="yes" Return="asyncNoWait"/>
+    <UI><Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="OpenManager"
+                 Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed AND NOT REMOVE" Order="1"/></UI>
+    <Feature Id="Base" Title="Dependency Manager and guides" AllowAbsent="no" Level="1">
+      <Component Directory="INSTALLFOLDER" Id="Manager" Guid="*">
+        <File Source="..\OPOP.Dependencies.exe" Id="ManagerExe" KeyPath="yes"/></Component>
+        <Component Directory="INSTALLFOLDER" Id="ManagerMenu" Guid="*"><Shortcut Id="ManagerShortcut" Directory="Menu" Name="OPOP Dependency Manager" Target="[INSTALLFOLDER]OPOP.Dependencies.exe" WorkingDirectory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKCU" Key="Software\OPOP Public" Name="Manager" Value="1" Type="integer" KeyPath="yes"/>
+        <RemoveFolder Id="CleanMenu" Directory="Menu" On="uninstall"/>
+        <RemoveFolder Id="CleanRoot" Directory="INSTALLFOLDER" On="uninstall"/>
+      </Component>
+      <Component Directory="INSTALLFOLDER"><File Source="..\README.md"/></Component>
+      <Component Directory="INSTALLFOLDER"><File Source="..\LICENSE" Name="LICENSE.txt"/></Component>
+      <Component Directory="INSTALLFOLDER"><File Source="..\THIRD-PARTY-NOTICES.md"/></Component>
+      <Component Directory="INSTALLFOLDER"><File Source="Public-Setup.md"/></Component>
+    </Feature>
+    <Feature Id="Server" Title="Server" Description="Video playout and live inputs." Level="1">
+      <ComponentGroupRef Id="ServerFiles"/>
+      <Files Directory="VLC64" Include="..\artifacts\msi\Server\libvlc\win-x64\**">
+        <Exclude Files="..\artifacts\msi\Server\libvlc\win-x64\**\*.lib"/>
+        <Exclude Files="..\artifacts\msi\Server\libvlc\win-x64\**\libavcodec_plugin.dll"/>
+        <Exclude Files="..\artifacts\msi\Server\libvlc\win-x64\**\libswscale_plugin.dll"/>
+        <Exclude Files="..\artifacts\msi\Server\libvlc\win-x64\**\libx26410b_plugin.dll"/>
+      </Files>
+      <Feature Id="ServerDesktop" Title="Server desktop shortcut" Level="2"><ComponentGroupRef Id="ServerLink"/></Feature>
+    </Feature>
+    <Feature Id="Client" Title="Client" Description="Playlist automation and scheduling." Level="1">
+      <ComponentGroupRef Id="ClientFiles"/>
+      <Feature Id="ClientDesktop" Title="Client desktop shortcut" Level="2"><ComponentGroupRef Id="ClientLink"/></Feature>
+    </Feature>
+    <Feature Id="PlaylistEditor" Title="Playlist Editor" Description="Includes the video editor. Requires .NET 8 Desktop Runtime." Level="1">
+      <ComponentGroupRef Id="PlaylistEditorFiles"/>
+      <Feature Id="PlaylistEditorDesktop" Title="Editor desktop shortcut" Level="2"><ComponentGroupRef Id="PlaylistEditorLink"/></Feature>
+    </Feature>
+  </Package>
+  <?foreach App in Server;Client;PlaylistEditor ?>
+  <Fragment>
+    <ComponentGroup Id="$(var.App)Files" Directory="INSTALLFOLDER">
+      <Component Id="$(var.App)App" Guid="*">
+        <File Id="$(var.App)Exe" Source="..\artifacts\msi\$(var.App)\OPOP.$(var.App).exe" KeyPath="yes"/></Component>
+        <Component Id="$(var.App)Menu" Guid="*"><Shortcut Id="$(var.App)Start" Directory="Menu" Name="OPOP Public $(var.App)" Target="[INSTALLFOLDER]OPOP.$(var.App).exe" WorkingDirectory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKCU" Key="Software\OPOP Public" Name="$(var.App)" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </ComponentGroup>
+    <ComponentGroup Id="$(var.App)Link" Directory="DesktopFolder">
+      <Component Id="$(var.App)DesktopLink" Guid="*">
+        <Shortcut Id="$(var.App)Icon" Name="OPOP Public $(var.App)" Target="[INSTALLFOLDER]OPOP.$(var.App).exe" WorkingDirectory="INSTALLFOLDER"/>
+        <RegistryValue Root="HKCU" Key="Software\OPOP Public" Name="$(var.App)Link" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+  <?endforeach?>
+</Wix>
+
+

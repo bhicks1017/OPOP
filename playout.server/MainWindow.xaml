@@ -1,4 +1,4 @@
-<Window x:Class="OPOP.Server.MainWindow"
+﻿<Window x:Class="OPOP.Server.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
@@ -49,7 +49,7 @@
             <MenuItem Header="_Help">
                 <MenuItem Header="Check for _Updates..." Click="MenuCheckForUpdates_Click"/>
             </MenuItem>
-        </Menu>
+        <Button x:Name="UpdateButton" Visibility="Collapsed" Background="#FFFADE83" Foreground="#FF142F40" FontWeight="Bold" Padding="10,2" Margin="4,0" /></Menu>
 
         <!-- Vertical splitter to allow resizing the left panel (inputs) vs the main preview area -->
         <GridSplitter Grid.Row="1" Grid.RowSpan="3" Grid.Column="0" Width="6" HorizontalAlignment="Right" VerticalAlignment="Stretch" Background="#444444" />

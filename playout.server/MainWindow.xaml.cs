@@ -60,7 +60,7 @@ namespace OPOP.Server
         private readonly Dictionary<InputViewModel, OPOP.Core.Interfaces.IOutput> _outputsByVm = new();
         private readonly Dictionary<string, DateTime> _ndiAudioSeenByInputId = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _ndiAudioStatusByInputId = new(StringComparer.Ordinal);
-        private UpdateCheckService? _updateCheckService;
+        private readonly UpdateNotice _updates;
         private string? _ndiTargetResolution = null;  // Persisted NDI input resolution preference (e.g., "1280x720")
         private bool _ndiUseAutoDetect = true;  // If true, use source native resolution; if false, rescale to _ndiTargetResolution
 
@@ -268,8 +268,7 @@ namespace OPOP.Server
             _ = Task.Run(() => _liveStatusIpcServer.StartAsync());
 
             // Initialize update check service
-            _updateCheckService = new UpdateCheckService("bhicks1017/OPOP");
-            _ = CheckForUpdatesAsync(); // Fire and forget, no await needed
+            _updates = new UpdateNotice(this, UpdateButton);
 
             // Update status displays
             UpdateStatusDisplays();
@@ -2666,50 +2665,10 @@ namespace OPOP.Server
         // ===== Update checking =====
         private async void MenuCheckForUpdates_Click(object sender, RoutedEventArgs e)
         {
-            await CheckForUpdatesAsync(forceCheck: true);
+            await _updates.CheckAsync(manual: true);
         }
 
-        private async Task CheckForUpdatesAsync(bool forceCheck = false)
-        {
-            if (_updateCheckService == null)
-                return;
 
-            try
-            {
-                var release = await _updateCheckService.CheckForUpdateAsync(forceCheck);
-                if (release != null)
-                {
-                    var result = MessageBox.Show(
-                        this,
-                        $"A new version is available:\n\nCurrent: {UpdateCheckService.GetCurrentVersion()}\nAvailable: {release.Version}\n\nWould you like to download it?",
-                        "Update Available",
-                        MessageBoxButton.YesNo,
-                        MessageBoxImage.Information);
-
-                    if (result == MessageBoxResult.Yes)
-                    {
-                        // Open GitHub Releases page
-                        Process.Start(new ProcessStartInfo
-                        {
-                            FileName = release.ReleaseUrl,
-                            UseShellExecute = true
-                        });
-                    }
-                }
-                else if (forceCheck)
-                {
-                    MessageBox.Show(this, "You are running the latest version.", "No Update Available", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Update check failed: {ex.Message}");
-                if (forceCheck)
-                {
-                    MessageBox.Show(this, $"Failed to check for updates: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
-        }
     }
 
     internal sealed class PlaceholderOutput : OPOP.Core.Interfaces.IOutput

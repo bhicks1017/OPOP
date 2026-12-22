@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../playout.core/Playout.Core.csproj"/>
+    <Compile Include="../../Shared/UpdateNotice.cs" Link="UpdateNotice.cs"/>
+  </ItemGroup>
+</Project>

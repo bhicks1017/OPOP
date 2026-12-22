@@ -1,4 +1,4 @@
-# OPOP 1.7.0
+# OPOP 1.7.1 test build
 ## Open Play Out Project
 
 OPOP is Windows broadcast automation software for scheduling programs, placing commercial breaks and switching between recorded media and live inputs. Forge integration is in progress.
@@ -58,3 +58,4 @@ On x64 Windows with .NET Framework 4.8, run OPOP.Dependencies.exe beside the app
 The manager runs separately from OPOP and does not need the .NET 8 SDK. It checks for the Desktop Runtime used by Playlist Editor, FFmpeg, the NDI runtime and Server libraries. Select Details to see the detected path. WinGet installations of the Desktop Runtime and FFmpeg require confirmation. Download links are provided for manual setup. LibVLC and OpenCV come with the Server build. Embedded OpenCV is reported as unverified. File checks alone cannot verify codecs, live signals or working capture. Use Setup-Dependencies.ps1 to check FFmpeg encoders and restore developer packages.
 
 Choose Check again after setup. If PATH changed, restart the manager. Select Server, Client or PlaylistEditor and confirm the executable path before launching. Use only trusted installation folders.
+
