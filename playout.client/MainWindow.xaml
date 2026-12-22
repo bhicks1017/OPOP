@@ -1,0 +1,159 @@
+<Window x:Class="OPOP.Client.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OPOP Client" Height="650" Width="1000">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ToolBar Grid.Row="0" Padding="6,4">
+            <ToolBar.Resources>
+                <Style x:Key="{x:Static ToolBar.ButtonStyleKey}" TargetType="Button">
+                    <Setter Property="Margin" Value="4,0"/>
+                    <Setter Property="MinWidth" Value="78"/>
+                    <Setter Property="Padding" Value="10,3"/>
+                    <Setter Property="BorderBrush" Value="#A0A0A0"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                    <Setter Property="Background" Value="#F5F5F5"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Style>
+            </ToolBar.Resources>
+            <Button x:Name="BtnLoadPlaylist" Content="📂 Load" Click="MenuLoadPlaylist_Click" ToolTip="Load Playlist"/>
+            <Button x:Name="BtnSavePlaylist" Content="💾 Save" Click="MenuSavePlaylist_Click" ToolTip="Save Playlist"/>
+            <Button x:Name="BtnSaveAsPlaylist" Content="💾 Save As" Click="MenuSaveAsPlaylist_Click" ToolTip="Save Playlist As"/>
+            <Button x:Name="BtnCheckMissing" Content="🔍 Check Missing" Click="MenuCheckMissingFiles_Click" ToolTip="Find Missing Files" MinWidth="128"/>
+            <Separator/>
+            <Button x:Name="BtnPlay" Content="▶ Play" Click="BtnPlay_Click" ToolTip="Play"/>
+            <Button x:Name="BtnPause" Content="⏸ Pause" Click="BtnPause_Click" ToolTip="Pause"/>
+            <Button x:Name="BtnStop" Content="⏹ Stop" Click="BtnStop_Click" ToolTip="Stop"/>
+            <Button x:Name="BtnCue" Content="⏭ Cue Next" Click="BtnCue_Click" ToolTip="Cue Next" MinWidth="98"/>
+            <Separator/>
+            <Button x:Name="BtnDelete" Content="🗑 Delete" Click="BtnDelete_Click" ToolTip="Delete Selected"/>
+            <Button x:Name="BtnCut" Content="✂ Cut" Click="BtnCut_Click" ToolTip="Cut"/>
+            <Button x:Name="BtnCopy" Content="📋 Copy" Click="BtnCopy_Click" ToolTip="Copy"/>
+            <Button x:Name="BtnPaste" Content="📄 Paste" Click="BtnPaste_Click" ToolTip="Paste"/>
+            <Separator/>
+            <Button x:Name="BtnAddVideo" Content="➕ Add Video" Click="BtnAddVideo_Click" ToolTip="Add Video File" MinWidth="108"/>
+            <Button x:Name="BtnEditVideo" Content="✏ Edit" Click="BtnEditVideo_Click" ToolTip="Edit Selected Video"/>
+            <Button x:Name="BtnRemoveVideo" Content="➖ Remove" Click="BtnRemoveVideo_Click" ToolTip="Remove Selected Video"/>
+            <Separator/>
+            <Button x:Name="BtnGoLive" Content="🔴 Go Live" Click="BtnGoLive_Click" ToolTip="Switch to a live source immediately" MinWidth="98" Background="#FFEAEA"/>
+            <Separator/>
+            <Button x:Name="BtnCheckUpdates" Content="⬇ Check Updates" Click="BtnCheckUpdates_Click" ToolTip="Check for application updates"/>
+        </ToolBar>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="10,6,10,6">
+            <TextBlock Text="Server:" VerticalAlignment="Center"/>
+            <TextBox x:Name="ServerPipeBox" Width="150" Text="PlayoutPipe" Margin="6,0"/>
+            <Button x:Name="BtnConnect" Content="Connect" Click="BtnConnect_Click" Margin="6,0"/>
+            <TextBlock x:Name="ConnectionStatusText" Text="Disconnected" VerticalAlignment="Center" Margin="10,0" Foreground="Red"/>
+            <TextBlock Text="Clock:" VerticalAlignment="Center" Margin="20,0,0,0"/>
+            <TextBlock x:Name="ClockText" Text="00:00:00" VerticalAlignment="Center" Margin="6,0" FontWeight="Bold"/>
+            <Separator Margin="14,0"/>
+            <CheckBox x:Name="ChkAutoSchedule" Content="Auto Schedule" VerticalAlignment="Center" Margin="0,0,8,0" Checked="ChkAutoSchedule_Checked" Unchecked="ChkAutoSchedule_Unchecked"/>
+            <CheckBox x:Name="ChkLaunchOnStartup" Content="Launch at Startup" VerticalAlignment="Center" Margin="0,0,8,0" Checked="ChkLaunchOnStartup_Checked" Unchecked="ChkLaunchOnStartup_Checked"/>
+            <Button x:Name="BtnRepairStartup" Content="Repair Startup" Click="BtnRepairStartup_Click" Padding="10,2" Margin="0,0,6,0" ToolTip="Re-register Windows startup entries for the Client"/>
+            <Button x:Name="BtnSchedule" Content="Schedule" Click="BtnSchedule_Click" Padding="10,2" Margin="0,0,6,0"/>
+            <Button x:Name="BtnRemoveSchedule" Content="Remove Schedule" Click="BtnRemoveSchedule_Click" Padding="10,2" Margin="0,0,6,0"/>
+            <Button x:Name="BtnRunSchedule" Content="Run Schedule" Click="BtnRunSchedule_Click" Padding="10,2" Margin="0,0,6,0"/>
+            <Button x:Name="BtnHoldBranding" Content="Hold Branding" Click="BtnHoldBranding_Click" Padding="10,2"/>
+        </StackPanel>
+
+        <Border Grid.Row="2" BorderBrush="Gray" BorderThickness="1" Padding="8" Margin="10,0,10,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Now Playing: " FontWeight="Bold"/>
+                    <TextBlock x:Name="NowPlayingText" Text="(none)" Cursor="Hand" TextDecorations="Underline"
+                               Foreground="DodgerBlue" MouseLeftButtonUp="NowPlayingText_MouseLeftButtonUp"
+                               ToolTip="Click to jump to the currently playing item"/>
+                    <TextBlock Text="   Next: " FontWeight="Bold" Margin="20,0,0,0"/>
+                    <TextBlock x:Name="NextUpText" Text="(none)"/>
+                    <TextBlock x:Name="DropTargetText" Text="" Margin="20,0,0,0" Foreground="DodgerBlue" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <ListView x:Name="PlaylistView" Grid.Row="1"
+                          SelectionChanged="PlaylistView_SelectionChanged"
+                          SelectionMode="Extended"
+                          MouseDoubleClick="PlaylistView_MouseDoubleClick"
+                          AllowDrop="True"
+                          PreviewMouseLeftButtonDown="PlaylistView_PreviewMouseLeftButtonDown"
+                          PreviewMouseMove="PlaylistView_PreviewMouseMove"
+                          DragOver="PlaylistView_DragOver"
+                          DragLeave="PlaylistView_DragLeave"
+                          Drop="PlaylistView_Drop"
+                          KeyDown="PlaylistView_KeyDown">
+                    <ListView.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="_Play" Click="BtnPlay_Click"/>
+                            <MenuItem Header="_Cue Next" Click="BtnCue_Click"/>
+                            <Separator/>
+                            <MenuItem Header="Cu_t" Click="BtnCut_Click" InputGestureText="Ctrl+X"/>
+                            <MenuItem Header="_Copy" Click="BtnCopy_Click" InputGestureText="Ctrl+C"/>
+                            <MenuItem Header="_Paste" Click="BtnPaste_Click" InputGestureText="Ctrl+V"/>
+                            <Separator/>
+                            <MenuItem Header="_Delete" Click="BtnDelete_Click" InputGestureText="Del"/>
+                            <MenuItem Header="Set _Duration..." Click="SetDurationMenuItem_Click"/>
+                            <Separator/>
+                            <MenuItem Header="Mark _Reviewed" Click="MenuMarkReviewed_Click"/>
+                        </ContextMenu>
+                    </ListView.ContextMenu>
+                    <ListView.View>
+                        <GridView>
+                            <GridViewColumn Header="#" Width="40" DisplayMemberBinding="{Binding SequenceDisplay}"/>
+                            <GridViewColumn Header="Thumb" Width="60">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Image Source="{Binding ThumbnailSource}" Width="50" Height="28" Stretch="Uniform"/>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+                            <GridViewColumn Header="Title" Width="350" DisplayMemberBinding="{Binding DisplayTitle}"/>
+                            <GridViewColumn Header="Duration" Width="90" DisplayMemberBinding="{Binding DurationDisplay}"/>
+                            <GridViewColumn Header="In / Out" Width="140" DisplayMemberBinding="{Binding TrimDisplay}"/>
+                            <GridViewColumn Header="Type" Width="80" DisplayMemberBinding="{Binding TypeDisplay}"/>
+                            <GridViewColumn Header="Scheduled" Width="220" DisplayMemberBinding="{Binding ScheduledDisplay}"/>
+                            <GridViewColumn Header="Estimated" Width="130" DisplayMemberBinding="{Binding EstimatedPlayDisplay}"/>
+                            <GridViewColumn Header="Will Play" Width="120" DisplayMemberBinding="{Binding WillPlayAtDisplay}"/>
+                            <GridViewColumn Header="Played" Width="120" DisplayMemberBinding="{Binding PlayedAtDisplay}"/>
+                            <GridViewColumn Header="Review" Width="220" DisplayMemberBinding="{Binding ReviewDisplay}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="10,6,10,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" x:Name="PositionText" Text="00:00:00" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <Slider Grid.Column="1" x:Name="PlaybackSlider" Minimum="0" Maximum="100"
+                    ValueChanged="PlaybackSlider_ValueChanged" IsMoveToPointEnabled="True"
+                    PreviewMouseLeftButtonDown="PlaybackSlider_PreviewMouseLeftButtonDown"
+                    PreviewMouseLeftButtonUp="PlaybackSlider_PreviewMouseLeftButtonUp"/>
+            <TextBlock Grid.Column="2" x:Name="DurationText" Text="00:00:00" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </Grid>
+
+        <StatusBar Grid.Row="4">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Ready"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="StatusItemCount" Text="0 items"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

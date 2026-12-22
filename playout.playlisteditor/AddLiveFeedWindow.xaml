@@ -1,0 +1,27 @@
+<Window x:Class="OPOP.PlaylistEditor.AddLiveFeedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Add Live Feed" Height="320" Width="380"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Select a live source to insert into the playlist:" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+        <ListBox x:Name="LiveInputsList" Grid.Row="1" DisplayMemberPath="Name" MouseDoubleClick="LiveInputsList_MouseDoubleClick"/>
+
+        <TextBlock Grid.Row="2" Text="Duration (HH:mm:ss):" Margin="0,10,0,4"/>
+        <TextBox x:Name="DurationTextBox" Grid.Row="3" Text="00:00:10"/>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Cancel" Width="80" Margin="0,0,10,0" Click="BtnCancel_Click"/>
+            <Button x:Name="BtnAdd" Content="Add" Width="80" IsDefault="True" Click="BtnAdd_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

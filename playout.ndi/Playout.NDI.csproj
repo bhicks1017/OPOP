@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<TargetFramework>net8.0</TargetFramework>
+	<Nullable>enable</Nullable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<AssemblyName>OPOP.NDI</AssemblyName>
+	<RootNamespace>OPOP.NDI</RootNamespace>
+
+	<!-- NuGet Package Metadata -->
+	<PackageId>OPOP.NDI</PackageId>
+	<Version>1.7.0</Version>
+	<AssemblyVersion>1.7.0.0</AssemblyVersion>
+	<FileVersion>1.7.0.0</FileVersion>
+	<Authors>Playout Team</Authors>
+	<Company>Playout</Company>
+	<Product>OPOP NDI Plugin</Product>
+	<Description>NDI (Network Device Interface) plugin for Playout system. Provides NDI sender functionality with an optional plugin architecture for real NDI SDK integration.</Description>
+	<PackageTags>NDI;Playout;Video;Streaming;Broadcast</PackageTags>
+	<PackageProjectUrl>https://github.com/bhicks1017/OPOP</PackageProjectUrl>
+	<RepositoryUrl>https://github.com/bhicks1017/OPOP</RepositoryUrl>
+	<PackageLicenseExpression>MIT</PackageLicenseExpression>
+	<GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+	<IncludeSymbols>true</IncludeSymbols>
+	<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+	<PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\playout.core\Playout.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

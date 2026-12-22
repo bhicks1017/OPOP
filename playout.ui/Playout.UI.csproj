@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<OutputType>WinExe</OutputType>
+	<TargetFramework>net8.0-windows</TargetFramework>
+	<UseWPF>true</UseWPF>
+	<Nullable>enable</Nullable>
+	<Version>1.7.0</Version>
+	<AssemblyVersion>1.7.0.0</AssemblyVersion>
+	<FileVersion>1.7.0.0</FileVersion>
+	<AssemblyName>OPOP.UI</AssemblyName>
+	<RootNamespace>OPOP.UI</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\playout.core\Playout.Core.csproj" />
+	<ProjectReference Include="..\playout.editor\Playout.Editor.csproj" />
+	<ProjectReference Include="..\playout.ndi\Playout.NDI.csproj" />
+  </ItemGroup>
+
+</Project>

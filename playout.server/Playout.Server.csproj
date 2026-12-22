@@ -1,0 +1,73 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<OutputType>WinExe</OutputType>
+	<TargetFramework>net8.0-windows</TargetFramework>
+	<UseWPF>true</UseWPF>
+	<Nullable>enable</Nullable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Version>1.7.0</Version>
+	<AssemblyVersion>1.7.0.0</AssemblyVersion>
+	<FileVersion>1.7.0.0</FileVersion>
+	  <AssemblyName>OPOP.Server</AssemblyName>
+	  <RootNamespace>OPOP.Server</RootNamespace>
+	  <ApplicationIcon>..\OPOP_icon_new.ico</ApplicationIcon>
+	<PublicRelease Condition="'$(PublicRelease)' == ''">true</PublicRelease>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublicRelease)' == 'true'">
+	<DefineConstants>$(DefineConstants);PUBLIC_RELEASE</DefineConstants>
+  </PropertyGroup>
+
+  
+
+  <ItemGroup>
+	<SplashScreen Include="..\OPOPSplash.png" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+	<PublishSingleFile>true</PublishSingleFile>
+	<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+	<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	<SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\playout.core\Playout.Core.csproj" />
+	<ProjectReference Include="..\playout.ndi\Playout.NDI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<PackageReference Include="LibVLCSharp" Version="3.9.4" />
+	<PackageReference Include="LibVLCSharp.WPF" Version="3.9.4" />
+	<PackageReference Include="System.Management" Version="8.0.0" />
+	<PackageReference Include="OpenCvSharp4" Version="4.8.0.20230708" />
+	<PackageReference Include="OpenCvSharp4.runtime.win" Version="4.8.0.20230708" />
+	<PackageReference Include="OpenCvSharp4.WpfExtensions" Version="4.8.0.20230708" />
+	<PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" />
+  </ItemGroup>
+
+	
+
+	<!--
+	  The VideoLAN.LibVLC.Windows NuGet package's own .targets file (CollectVlcFilesToCopyWindows,
+	  BeforeTargets="BeforeBuild") generates <Content> items for libvlc.dll/libvlccore.dll and the
+	  plugins/lua/hrtfs folders, but only sets CopyToOutputDirectory (not CopyToPublishDirectory),
+	  so `dotnet publish` (used by build-msi.ps1 and the installer) silently drops them. Without
+	  these files the LibVLCSharp.WPF <vlc:VideoView/> control declared in MainWindow.xaml throws
+	  during InitializeComponent() and crashes the app on startup. Patch the existing items (rather
+	  than adding duplicates, which get deduplicated away by the publish pipeline) so they are also
+	  copied to publish and excluded from the single-file bundle (native DLLs/plugins must exist as
+	  real files on disk for LibVLC to load them).
+	-->
+	<Target Name="FixLibVlcPublishCopy" AfterTargets="CollectVlcFilesToCopyWindows">
+	  <ItemGroup>
+		<Content Remove="@(Content)" Condition="'$(PublicRelease)' == 'true' and ($([System.String]::new('%(Content.Link)').StartsWith('libvlc\win-x86')) or $([System.String]::new('%(Content.Link)').EndsWith('libx26410b_plugin.dll')))" />
+		<Content Condition="$([System.String]::new('%(Content.Link)').StartsWith('libvlc\win-x64'))">
+		  <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		  <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+		</Content>
+	  </ItemGroup>
+	</Target>
+
+</Project>

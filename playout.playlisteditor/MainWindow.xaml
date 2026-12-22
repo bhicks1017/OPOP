@@ -1,0 +1,94 @@
+
+    <Window x:Class="OPOP.PlaylistEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OPOP Playlist Editor" Height="700" Width="1200">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Menu Bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New Playlist" Click="MenuNew_Click"/>
+                <MenuItem Header="_Open Playlist..." Click="MenuOpen_Click"/>
+                <MenuItem Header="_Save" Click="MenuSave_Click"/>
+                <MenuItem Header="Save _As..." Click="MenuSaveAs_Click"/>
+                <Separator/>
+                <MenuItem Header="_Close Tab" Click="MenuCloseTab_Click"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Click="MenuExit_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="Cu_t" Click="MenuCut_Click" InputGestureText="Ctrl+X"/>
+                <MenuItem Header="_Copy" Click="MenuCopy_Click" InputGestureText="Ctrl+C"/>
+                <MenuItem Header="_Paste" Click="MenuPaste_Click" InputGestureText="Ctrl+V"/>
+                <Separator/>
+                <MenuItem Header="_Delete" Click="MenuDelete_Click" InputGestureText="Del"/>
+                <Separator/>
+                <MenuItem Header="_Undo" Click="MenuUndo_Click" InputGestureText="Ctrl+Z"/>
+                <MenuItem Header="_Redo" Click="MenuRedo_Click" InputGestureText="Ctrl+Y"/>
+            </MenuItem>
+            <MenuItem Header="_Playlist">
+                <MenuItem Header="Add _Video Clip..." Click="MenuAddVideo_Click"/>
+                <MenuItem Header="Add _Image/Card..." Click="MenuAddCard_Click"/>
+                <MenuItem Header="Add _Live Feed..." Click="MenuAddLiveFeed_Click"/>
+                <Separator/>
+                <MenuItem Header="_Group Selected" Click="MenuGroupSelected_Click"/>
+                <MenuItem Header="_Ungroup" Click="MenuUngroup_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="_Video Editor..." Click="MenuVideoEditor_Click"/>
+                <MenuItem Header="_Schedule..." Click="MenuSchedule_Click"/>
+                <MenuItem Header="Clear Schedule" Click="MenuClearSchedule_Click"/>
+                <Separator/>
+                <MenuItem Header="_Check Missing Files..." Click="MenuCheckMissingFiles_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Toolbar -->
+        <ToolBar Grid.Row="1">
+            <Button Content="📄 New" Click="MenuNew_Click" ToolTip="New Playlist"/>
+            <Button Content="📁 Open" Click="MenuOpen_Click" ToolTip="Open Playlist"/>
+            <Button Content="💾 Save" Click="MenuSave_Click" ToolTip="Save Playlist"/>
+            <Separator/>
+            <Button Content="➕ Video" Click="MenuAddVideo_Click" ToolTip="Add Video Clip"/>
+            <Button Content="🖼 Card" Click="MenuAddCard_Click" ToolTip="Add Image/Card"/>
+            <Button Content="📡 Live" Click="MenuAddLiveFeed_Click" ToolTip="Add Live Feed"/>
+            <Separator/>
+            <Button Content="🗑 Delete" Click="MenuDelete_Click" ToolTip="Delete Selected"/>
+            <Button Content="📋 Copy" Click="MenuCopy_Click" ToolTip="Copy"/>
+            <Button Content="✂ Cut" Click="MenuCut_Click" ToolTip="Cut"/>
+            <Button Content="📄 Paste" Click="MenuPaste_Click" ToolTip="Paste"/>
+            <Separator/>
+            <Button Content="📂 Group" Click="MenuGroupSelected_Click" ToolTip="Group Selected Items"/>
+            <Separator/>
+            <Button Content="🎬 Video Editor" Click="MenuVideoEditor_Click" ToolTip="Open Video Editor"/>
+            <Separator/>
+            <Button Content="🔍 Check Missing" Click="MenuCheckMissingFiles_Click" ToolTip="Find missing files in the current playlist"/>
+            <Separator/>
+            <Button Content="🗓 Schedule" Click="MenuSchedule_Click" ToolTip="Schedule selected item or group"/>
+            <Button Content="🗑🗓 Clear Schedule" Click="MenuClearSchedule_Click" ToolTip="Remove any schedule (recurring or one-time) from selected item or group"/>
+        </ToolBar>
+
+        <!-- Tabbed Playlist Editor -->
+        <TabControl x:Name="PlaylistTabs" Grid.Row="2" Margin="5" SelectionChanged="PlaylistTabs_SelectionChanged">
+            <!-- Tabs will be added dynamically -->
+        </TabControl>
+
+        <!-- Status Bar -->
+        <StatusBar Grid.Row="3">
+            <StatusBarItem>
+                <TextBlock x:Name="StatusText" Text="Ready"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock x:Name="StatusItemCount" Text="0 items"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</Window>

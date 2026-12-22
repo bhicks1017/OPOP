@@ -1,0 +1,34 @@
+<Window x:Class="OPOP.PlaylistEditor.SchedulerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Playlist Scheduler" Height="500" Width="700" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="10" Orientation="Vertical">
+            <TextBlock Text="Schedule Playlist Items" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+            <TextBlock Text="Set start times for each item in your playlist. Leave empty for immediate playback." TextWrapping="Wrap" Foreground="Gray"/>
+        </StackPanel>
+
+        <!-- Items List -->
+        <DataGrid Grid.Row="1" x:Name="ItemsGrid" Margin="10" CanUserAddRows="False" CanUserDeleteRows="False" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="200" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Duration (HH:MM:SS)" Binding="{Binding DurationDisplay}" Width="120" IsReadOnly="True"/>
+                <DataGridTextColumn Header="Scheduled Start Time (HH:MM:SS)" Binding="{Binding ScheduledStartDisplay}" Width="150" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Buttons -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="10" Height="40">
+            <Button Content="Clear All Times" Click="BtnClearAll_Click" Width="120" Margin="5"/>
+            <Button Content="Save" Click="BtnSave_Click" Width="100" Margin="5" Background="Green" Foreground="White"/>
+            <Button Content="Cancel" Click="BtnCancel_Click" Width="100" Margin="5"/>
+        </StackPanel>
+    </Grid>
+</Window>

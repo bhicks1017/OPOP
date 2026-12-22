@@ -1,0 +1,414 @@
+<Window x:Class="OPOP.Server.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
+        Title="OPOP Server" Height="800" Width="1200">
+    <Window.Resources>
+        <ControlTemplate x:Key="AudioScale" TargetType="ContentControl">
+            <Viewbox Stretch="Fill">
+                <Canvas Width="32" Height="160">
+                    <TextBlock Text="0" Canvas.Top="0" Foreground="#AAAAAA" FontSize="9"/>
+                    <TextBlock Text="-6" Canvas.Top="11" Foreground="#AAAAAA" FontSize="9"/>
+                    <TextBlock Text="-12" Canvas.Top="27" Foreground="#AAAAAA" FontSize="9"/>
+                    <TextBlock Text="-24" Canvas.Top="59" Foreground="#AAAAAA" FontSize="9"/>
+                    <TextBlock Text="-36" Canvas.Top="91" Foreground="#AAAAAA" FontSize="9"/>
+                    <TextBlock Text="-48" Canvas.Top="123" Foreground="#AAAAAA" FontSize="9"/>
+                    <TextBlock Text="-60 dB" Canvas.Top="149" Foreground="#AAAAAA" FontSize="9"/>
+                </Canvas>
+            </Viewbox>
+        </ControlTemplate>
+    </Window.Resources>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Toolbar / Menu -->
+        <Menu Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,5">
+            <MenuItem Header="_Inputs">
+                <MenuItem Header="_Add Input..." Click="MenuAddInput_Click"/>
+                <Separator/>
+                <MenuItem Header="_Remove Selected Input" Click="MenuRemoveInput_Click"/>
+                <Separator/>
+                <MenuItem Header="Configure NDI Input _Resolution..." Click="MenuConfigureNdiInputResolution_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Outputs">
+                <MenuItem Header="Configure NDI Output..." Click="MenuConfigureNdiOutput_Click"/>
+                <MenuItem Header="Configure RTMP(S) Output..." Click="MenuConfigureRtmpOutput_Click"/>
+                <Separator/>
+                <MenuItem Header="Output Encoding Settings (Bitrate/Frame Rate)..." Click="MenuConfigureOutputEncoding_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="Check for _Updates..." Click="MenuCheckForUpdates_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Vertical splitter to allow resizing the left panel (inputs) vs the main preview area -->
+        <GridSplitter Grid.Row="1" Grid.RowSpan="3" Grid.Column="0" Width="6" HorizontalAlignment="Right" VerticalAlignment="Stretch" Background="#444444" />
+
+        <!-- Main Preview Area -->
+        <Grid Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Margin="10,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- Give composite output more space than the live preview grid so 8 slots are smaller -->
+                <RowDefinition Height="2*"/>
+                <!-- Horizontal splitter row between composite and the controls/live preview -->
+                <RowDefinition Height="Auto"/>
+                <!-- Controls row (ComboBoxes, etc.) -->
+                <RowDefinition Height="Auto"/>
+                <!-- Live preview grid */ -->
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Now Playing / Playing Next Display -->
+            <Border Grid.Row="0" Background="#2C2C2C" Padding="10" Margin="0,0,0,5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="220"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="NOW PLAYING" FontSize="12" Foreground="#AAAAAA" FontWeight="Bold"/>
+                        <TextBlock x:Name="TxtNowPlaying" Text="No media playing" 
+                                   FontSize="20" Foreground="White" FontWeight="Bold" Margin="0,5,0,0"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <TextBlock x:Name="TxtPlaybackPosition" Text="00:00:00" 
+                                       FontSize="14" Foreground="#AAAAAA" FontFamily="Consolas"/>
+                            <TextBlock Text=" / " FontSize="14" Foreground="#AAAAAA"/>
+                            <TextBlock x:Name="TxtPlaybackDuration" Text="00:00:00" 
+                                       FontSize="14" Foreground="#AAAAAA" FontFamily="Consolas"/>
+                            <TextBlock x:Name="TxtPlaybackStatus" Text="● STOPPED" 
+                                       FontSize="14" Foreground="#FF4444" FontWeight="Bold" Margin="20,0,0,0"/>
+                            <CheckBox x:Name="ChkMuteMonitor" Content="Mute Monitor" Margin="20,0,0,0"
+                                      Foreground="#DDDDDD" VerticalAlignment="Center"
+                                      Checked="ChkMuteMonitor_Checked" Unchecked="ChkMuteMonitor_Checked"/>
+                            <TextBlock Text="Vol" FontSize="12" Foreground="#BBBBBB" Margin="12,0,6,0" VerticalAlignment="Center"/>
+                            <Slider x:Name="SldMonitorVolume" Width="90" Minimum="0" Maximum="100" Value="100"
+                                    VerticalAlignment="Center" ValueChanged="SldMonitorVolume_ValueChanged"/>
+                            <TextBlock x:Name="TxtMonitorVolume" Text="100%" FontSize="12" Foreground="#BBBBBB"
+                                       Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="ChkLiveNormalize" Content="Normalize Audio" Margin="16,0,0,0"
+                                      Foreground="#DDDDDD" VerticalAlignment="Center"
+                                      IsChecked="True"
+                                      Checked="ChkLiveNormalize_Checked" Unchecked="ChkLiveNormalize_Checked"/>
+                            <TextBlock Text="Live" FontSize="12" Foreground="#BBBBBB" Margin="12,0,6,0" VerticalAlignment="Center"/>
+                            <Slider x:Name="SldLiveAudioGain" Width="90" Minimum="0" Maximum="200" Value="75"
+                                    VerticalAlignment="Center" ValueChanged="SldLiveAudioGain_ValueChanged"/>
+                            <TextBlock x:Name="TxtLiveAudioGain" Text="75%" FontSize="12" Foreground="#BBBBBB"
+                                       Margin="6,0,0,0" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="ChkClipNormalize" Content="Normalize Clips" Margin="16,0,0,0"
+                                      Foreground="#DDDDDD" VerticalAlignment="Center"
+                                      IsChecked="True"
+                                      Checked="ChkClipNormalize_Checked" Unchecked="ChkClipNormalize_Checked"/>
+                            <CheckBox x:Name="ChkLaunchOnStartup" Content="Launch at Startup" Margin="16,0,0,0"
+                                      Foreground="#DDDDDD" VerticalAlignment="Center"
+                                      Checked="ChkLaunchOnStartup_Checked" Unchecked="ChkLaunchOnStartup_Checked"/>
+                            <Button x:Name="BtnRepairStartup" Content="Repair Startup" Margin="12,0,0,0"
+                                    Padding="8,2" Click="BtnRepairStartup_Click" ToolTip="Re-register Windows startup entries for the Server"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" Width="1" Background="#444444" Margin="14,0,14,0"/>
+
+                    <StackPanel Grid.Column="2" VerticalAlignment="Top">
+                        <TextBlock Text="PLAYING NEXT" FontSize="12" Foreground="#AAAAAA" FontWeight="Bold"/>
+                        <TextBlock x:Name="TxtPlayingNext" Text="--" 
+                                   FontSize="16" Foreground="#DDDDDD" FontWeight="Bold" Margin="0,5,0,0"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Composite Output Preview (audio monitor panel on the left, video canvas on the right) -->
+            <Grid Grid.Row="1" Margin="0,0,0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" BorderBrush="#444444" BorderThickness="2" Background="#1C1C1C" Margin="0,0,5,0">
+                    <Grid Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="PROGRAM AUDIO" FontSize="11" Foreground="#AAAAAA" FontWeight="Bold" HorizontalAlignment="Center"/>
+                        <Grid Grid.Row="1" Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                <TextBlock Text="L" FontSize="10" Foreground="#888888" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <ProgressBar x:Name="PgmMeterLeft" Width="14" Height="160" Minimum="0" Maximum="100" Value="0"
+                                             Orientation="Vertical"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                <TextBlock Text="R" FontSize="10" Foreground="#888888" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                                <ProgressBar x:Name="PgmMeterRight" Width="14" Height="160" Minimum="0" Maximum="100" Value="0"
+                                             Orientation="Vertical"/>
+                            </StackPanel>
+                            <ContentControl Grid.Column="2" Width="32" Height="160" VerticalAlignment="Top"
+                                            Margin="6,18,0,0" Template="{StaticResource AudioScale}"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" BorderBrush="#444444" BorderThickness="2" Background="Black">
+                    <Grid>
+                        <Grid x:Name="CompositeOutputSurface">
+                            <MediaElement x:Name="VideoPlayer" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True" Stretch="Uniform" Visibility="Collapsed"/>
+                            <vlc:VideoView x:Name="VlcVideoView" Visibility="Collapsed"/>
+                            <Image x:Name="CompositePreview" Stretch="Uniform" IsHitTestVisible="False"/>
+                            <TextBlock x:Name="TxtCompositeStatus" Text="No signal" 
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="#666666" FontSize="16"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- GridSplitter to allow resizing between Composite Output (row 1) and Live Previews (row 4) -->
+        <GridSplitter Grid.Row="2" Height="6" HorizontalAlignment="Stretch" VerticalAlignment="Center" Background="#444444" />
+
+            <DockPanel Grid.Row="3" Margin="0,5">
+                <TextBlock Text="LIVE INPUTS" FontSize="12" FontWeight="Bold" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" DockPanel.Dock="Right">
+                    <TextBlock Text="Canvas Sources" Margin="0,0,6,0" VerticalAlignment="Center" FontSize="11" Foreground="#BBBBBB"/>
+                    <ComboBox x:Name="CmbCanvasSources" Width="70" SelectionChanged="CmbCanvasSources_SelectionChanged">
+                        <ComboBoxItem Content="1"/>
+                        <ComboBoxItem Content="2"/>
+                        <ComboBoxItem Content="3"/>
+                        <ComboBoxItem Content="4"/>
+                        <ComboBoxItem Content="5"/>
+                        <ComboBoxItem Content="6"/>
+                        <ComboBoxItem Content="7"/>
+                        <ComboBoxItem Content="8"/>
+                    </ComboBox>
+                    <TextBlock Text="Preview Fit" Margin="14,0,6,0" VerticalAlignment="Center" FontSize="11" Foreground="#BBBBBB"/>
+                    <ComboBox x:Name="CmbPreviewFit" Width="110" SelectionChanged="CmbPreviewFit_SelectionChanged">
+                        <ComboBoxItem Content="Crop Fill"/>
+                        <ComboBoxItem Content="Letterbox"/>
+                    </ComboBox>
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Live Feed Previews Grid -->
+            <UniformGrid x:Name="LivePreviewGrid" Grid.Row="4" Rows="2" Columns="4">
+                <Border x:Name="LiveSlot1" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="0,0,2,2">
+                    <Grid>
+                        <Grid>
+                            <Image x:Name="LivePreview1" Stretch="UniformToFill"/>
+                            <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                                <TextBlock Text="LIVE 1" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtLive1Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <ProgressBar x:Name="LiveMeter1" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                    <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtLive1Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LiveSlot2" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="2,0,2,2">
+                    <Grid>
+                        <Grid>
+                            <Image x:Name="LivePreview2" Stretch="UniformToFill"/>
+                            <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                                <TextBlock Text="LIVE 2" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock x:Name="TxtLive2Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <ProgressBar x:Name="LiveMeter2" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                    <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                                </StackPanel>
+                                <TextBlock x:Name="TxtLive2Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LiveSlot3" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="2,0,2,2">
+                    <Grid>
+                        <Image x:Name="LivePreview3" Stretch="UniformToFill"/>
+                        <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                            <TextBlock Text="LIVE 3" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtLive3Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ProgressBar x:Name="LiveMeter3" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtLive3Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LiveSlot4" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="2,0,0,2">
+                    <Grid>
+                        <Image x:Name="LivePreview4" Stretch="UniformToFill"/>
+                        <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                            <TextBlock Text="LIVE 4" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtLive4Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ProgressBar x:Name="LiveMeter4" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtLive4Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LiveSlot5" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="0,2,2,0">
+                    <Grid>
+                        <Image x:Name="LivePreview5" Stretch="UniformToFill"/>
+                        <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                            <TextBlock Text="LIVE 5" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtLive5Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ProgressBar x:Name="LiveMeter5" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtLive5Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LiveSlot6" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="2,2,2,0">
+                    <Grid>
+                        <Image x:Name="LivePreview6" Stretch="UniformToFill"/>
+                        <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                            <TextBlock Text="LIVE 6" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtLive6Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ProgressBar x:Name="LiveMeter6" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtLive6Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LiveSlot7" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="2,2,2,0">
+                    <Grid>
+                        <Image x:Name="LivePreview7" Stretch="UniformToFill"/>
+                        <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                            <TextBlock Text="LIVE 7" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtLive7Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ProgressBar x:Name="LiveMeter7" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtLive7Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="LiveSlot8" BorderBrush="#444444" BorderThickness="1" Background="#1C1C1C" Margin="2,2,0,0">
+                    <Grid>
+                        <Image x:Name="LivePreview8" Stretch="UniformToFill"/>
+                        <StackPanel VerticalAlignment="Top" Background="#AA000000" Margin="3">
+                            <TextBlock Text="LIVE 8" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock x:Name="TxtLive8Status" Text="No signal" Foreground="#FFFFFF" FontSize="14" FontWeight="Bold" TextWrapping="Wrap"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <ProgressBar x:Name="LiveMeter8" Height="80" Width="8" Orientation="Vertical" Minimum="0" Maximum="100" Value="0"/>
+                                <ContentControl Height="80" Width="28" Margin="4,0,0,0" Template="{StaticResource AudioScale}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="TxtLive8Audio" Text="Audio: waiting" Foreground="#7FFFB0" FontSize="10" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </UniformGrid>
+        </Grid>
+
+        <!-- Source Controls -->
+        <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="0" 
+                BorderBrush="#444444" BorderThickness="1" Background="#F5F5F5" Padding="10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="SOURCE CONTROLS" FontSize="14" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                    <DockPanel Margin="0,0,0,5">
+                        <TextBlock Text="Inputs" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button Content="Save" Width="52" Height="20" FontSize="10" DockPanel.Dock="Right" Click="BtnSaveInputs_Click"/>
+                    </DockPanel>
+                    <ListBox x:Name="InputsList" Margin="0,0,0,10" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#CCCCCC" BorderThickness="1" 
+                                        Background="White" Padding="5" Margin="0,2">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="11"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                            <TextBlock Text="{Binding SourceType}" FontSize="10" Foreground="#666666"/>
+                                            <ToggleButton Content="On" IsChecked="{Binding Enabled}" 
+                                                          Width="40" Height="18" Margin="10,0,0,0" FontSize="10"/>
+                                            <TextBlock Text="{Binding Enabled}" FontSize="9" Foreground="#888888" 
+                                                       VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                            <Button Content="Remove" Width="64" Height="18" Margin="10,0,0,0" FontSize="10"
+                                                    Click="BtnRemoveInput_Click" Tag="{Binding}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <DockPanel Margin="0,5,0,5">
+                        <TextBlock Text="Outputs" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Button Content="Save" Width="52" Height="20" FontSize="10" DockPanel.Dock="Right" Click="BtnSaveOutputs_Click"/>
+                    </DockPanel>
+                    <ItemsControl x:Name="OutputsList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="#CCCCCC" BorderThickness="1" 
+                                        Background="White" Padding="5" Margin="0,2">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="11"/>
+                                        <TextBlock Text="{Binding OutputDetails}" FontSize="10" Foreground="#666666" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                            <ToggleButton Content="On" IsChecked="{Binding Enabled}" 
+                                                          Width="40" Height="18" FontSize="10"/>
+                                            <TextBlock Text="{Binding Enabled}" FontSize="9" Foreground="#888888" 
+                                                       VerticalAlignment="Center" Margin="5,0,0,0"/>
+                                            <Button Content="Remove" Width="64" Height="18" Margin="10,0,0,0" FontSize="10"
+                                                    Click="BtnRemoveOutput_Click" Tag="{Binding}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" 
+                Background="#2C2C2C" Padding="10" Margin="0,10,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Server Status:" Foreground="White" FontWeight="Bold" Margin="0,0,10,0"/>
+                <TextBlock x:Name="TxtServerStatus" Text="Running" Foreground="#00FF00" FontWeight="Bold"/>
+                <TextBlock Text="IPC:" Foreground="White" FontWeight="Bold" Margin="30,0,10,0"/>
+                <TextBlock x:Name="TxtIpcStatus" Text="Listening" Foreground="#00FF00"/>
+                <TextBlock Text="Outputs:" Foreground="White" FontWeight="Bold" Margin="30,0,10,0"/>
+                <TextBlock x:Name="TxtOutputCount" Text="0 active" Foreground="White"/>
+                <TextBlock Text="Client:" Foreground="White" FontWeight="Bold" Margin="30,0,10,0"/>
+                <TextBlock x:Name="TxtClientStatus" Text="Not connected" Foreground="#FF4444" FontWeight="Bold"/>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</Window>

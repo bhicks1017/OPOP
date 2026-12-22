@@ -1,0 +1,48 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<OutputType>WinExe</OutputType>
+	<TargetFramework>net8.0-windows</TargetFramework>
+	<Nullable>enable</Nullable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<UseWPF>true</UseWPF>
+	<AssemblyName>OPOP.PlaylistEditor</AssemblyName>
+	<RootNamespace>OPOP.PlaylistEditor</RootNamespace>
+	<UseAppHost>true</UseAppHost>
+	<ApplicationIcon>..\OPOP_icon_new.ico</ApplicationIcon>
+	<Version>1.7.0</Version>
+	<AssemblyVersion>1.7.0.0</AssemblyVersion>
+	<FileVersion>1.7.0.0</FileVersion>
+	<PublicRelease Condition="'$(PublicRelease)' == ''">true</PublicRelease>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<SplashScreen Include="..\OPOPSplash.png" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+	<PublishSingleFile>true</PublishSingleFile>
+	<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+	<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	<SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\playout.core\Playout.Core.csproj" />
+	<ProjectReference Include="..\playout.editor\Playout.Editor.csproj" />
+	<ProjectReference Include="..\playout.ui\Playout.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<!-- Stub ffmpeg.exe was removed; app will use system FFmpeg or VLC instead -->
+	<!-- <None Include="..\ffmpeg\**\*.*" Link="ffmpeg\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\ffmpeg\ffmpeg.exe')" /> -->
+  </ItemGroup>
+
+  <ItemGroup>
+	<PackageReference Include="Microsoft.VisualBasic" Version="10.3.0" />
+  </ItemGroup>
+
+	
+
+
+</Project>

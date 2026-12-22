@@ -1,0 +1,23 @@
+<Window x:Class="OPOP.Client.ScheduleConflictWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Schedule Conflict" Height="220" Width="460"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Topmost="True">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Schedule Conflict" FontWeight="Bold" FontSize="14" Margin="0,0,0,10"/>
+        <TextBlock Grid.Row="1" x:Name="TxtMessage" TextWrapping="Wrap" VerticalAlignment="Top"/>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+            <Button Content="Cut Now" Width="100" Margin="0,0,10,0" Click="BtnCut_Click" ToolTip="Stop the current item immediately and start the scheduled item now."/>
+            <Button Content="Skip Ahead" Width="100" Margin="0,0,10,0" Click="BtnSkip_Click" ToolTip="Let the current item finish, then skip any items in between to reach the scheduled item sooner."/>
+            <Button Content="Leave Gap" Width="100" Click="BtnLeaveGap_Click" ToolTip="Let the current item finish naturally and wait (dead air) until the scheduled time."/>
+        </StackPanel>
+    </Grid>
+</Window>

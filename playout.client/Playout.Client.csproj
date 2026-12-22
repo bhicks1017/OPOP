@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+	<OutputType>WinExe</OutputType>
+	<TargetFramework>net8.0-windows</TargetFramework>
+	<UseWPF>true</UseWPF>
+	<Nullable>enable</Nullable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Version>1.7.0</Version>
+	<AssemblyVersion>1.7.0.0</AssemblyVersion>
+	<FileVersion>1.7.0.0</FileVersion>
+	  <AssemblyName>OPOP.Client</AssemblyName>
+	  <RootNamespace>OPOP.Client</RootNamespace>
+	  <ApplicationIcon>..\OPOP_icon_new.ico</ApplicationIcon>
+	<PublicRelease Condition="'$(PublicRelease)' == ''">true</PublicRelease>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<SplashScreen Include="..\OPOPSplash.png" />
+  </ItemGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+	<PublishSingleFile>true</PublishSingleFile>
+	<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+	<RuntimeIdentifier>win-x64</RuntimeIdentifier>
+	<SelfContained>true</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\playout.core\Playout.Core.csproj" />
+	<ProjectReference Include="..\playout.editor\Playout.Editor.csproj" />
+	<ProjectReference Include="..\playout.ndi\Playout.NDI.csproj" />
+  </ItemGroup>
+
+	
+
+</Project>

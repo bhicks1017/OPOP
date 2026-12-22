@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+	<TargetFramework>net8.0-windows</TargetFramework>
+	<UseWPF>true</UseWPF>
+	<Nullable>enable</Nullable>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Version>1.7.0</Version>
+	<AssemblyVersion>1.7.0.0</AssemblyVersion>
+	<FileVersion>1.7.0.0</FileVersion>
+	  <AssemblyName>OPOP.Editor</AssemblyName>
+	<RootNamespace>OPOP.Editor</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+	<ProjectReference Include="..\playout.core\Playout.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+	<!-- Stub ffmpeg.exe was removed; app will use system FFmpeg or VLC instead -->
+	<!-- <None Include="..\ffmpeg\**\*.*" Link="ffmpeg\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\ffmpeg\ffmpeg.exe')" /> -->
+  </ItemGroup>
+
+</Project>
