@@ -5,6 +5,8 @@ OPOP is Windows broadcast automation software for scheduling programs, placing c
 
 This repository contains a public source snapshot. The station configuration, media, vendor installers, private release tooling and prebuilt runtime files are excluded.
 
+Donations are optional: [Support OPOP via PayPal](https://www.paypal.com/ncp/payment/AGK3RUAWCJH2U).
+
 ## Build on 64-bit Windows
 
 Open PowerShell in this directory. Run the dependency check first. With no switches it reports prerequisites without installing anything.
